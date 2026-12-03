@@ -3,6 +3,7 @@ import os
 import torch
 from fastapi import APIRouter, File, Query, UploadFile
 from fastapi.responses import StreamingResponse
+from starlette.background import BackgroundTask
 
 from ..engine.benchmark import run_benchmark
 from ..engine.jobs import Jobs
@@ -15,7 +16,7 @@ from ..services.analysis import DEFAULT_GEMINI, analyze
 from ..services.datasets import MAX_UPLOAD, parse_dataset
 from ..services.errors import Problem
 from ..services.exporter import export_checkpoint
-from ..services.model import DEFAULT_MODEL, load_model, add_vocabulary
+from ..services.model import DEFAULT_MODEL, TRANSIENT_CACHE, add_vocabulary, load_model
 from ..services.tokenizer import inspect
 
 
@@ -47,7 +48,7 @@ class Workspace:
 
     def clear_export(self):
         if self.archive:
-            self.archive.unlink(missing_ok=True)
+            self.archive.remove()
             self.archive = None
 
     def invalidate(self, analysis=False):
@@ -62,7 +63,7 @@ class Workspace:
             "dataset": self.dataset.summary() if self.dataset else None,
             "analysis": self.analysis, "benchmark": self.benchmark,
             "job": self.last_job.summary() if self.last_job else None,
-            "export": {"bytes": self.archive.stat().st_size, "verified": True} if self.archive else None,
+            "export": {"bytes": self.archive.bytes, "verified": True} if self.archive else None,
             "settings": {
                 "default_model": DEFAULT_MODEL, "gemini_configured": bool(os.getenv("GEMINI_API_KEY")),
                 "gemini_model": os.getenv("GEMINI_MODEL", DEFAULT_GEMINI), "cuda": torch.cuda.is_available(),
@@ -75,6 +76,9 @@ def build_router(ws: Workspace):
     router = APIRouter(prefix="/api")
 
     def start(kind, process):
+        ws.jobs.require_idle()
+        if TRANSIENT_CACHE and kind in {"import", "benchmark", "export"}:
+            ws.clear_export()
         ws.last_job = ws.jobs.start(kind, process)
         return ws.last_job.summary()
 
@@ -229,7 +233,7 @@ def build_router(ws: Workspace):
                 with ws.jobs.lock:
                     ws.clear_export()
                     ws.archive = archive
-                return {"bytes": archive.stat().st_size, "verified": True}
+                return {"bytes": archive.bytes, "verified": True}
             return start("export", process)
 
     @router.get("/export/download")
@@ -237,17 +241,21 @@ def build_router(ws: Workspace):
         with ws.jobs.lock:
             if ws.archive is None:
                 raise Problem("Build and verify a model archive first.", 404)
-            stream = ws.archive.open("rb")
+            stream, handles = ws.archive.open_zip()
 
         def chunks():
-            with stream:
-                while block := stream.read(1024 * 1024):
-                    yield block
+            with handles:
+                yield from stream
 
-        return StreamingResponse(chunks(), media_type="application/zip", headers={
-            "Content-Disposition": 'attachment; filename="mve-customized-model.zip"',
-            "Cache-Control": "no-store",
-        })
+        return StreamingResponse(
+            chunks(),
+            background=BackgroundTask(handles.close),
+            media_type="application/zip",
+            headers={
+                "Content-Disposition": 'attachment; filename="mve-customized-model.zip"',
+                "Cache-Control": "no-store",
+            },
+        )
 
     @router.get("/jobs/{job_id}")
     def get_job(job_id: str):

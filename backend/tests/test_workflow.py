@@ -1,4 +1,6 @@
+import io
 import json
+import shutil
 import time
 import zipfile
 from threading import Event
@@ -15,7 +17,7 @@ from backend.app.engine.jobs import Cancelled, Job, Jobs
 from backend.app.engine.training import train
 from backend.app.main import create_app
 from backend.app.schemas import BenchmarkRequest, TrainingRequest
-from backend.app.services import analysis, embeddings
+from backend.app.services import analysis, embeddings, model as model_service
 from backend.app.services.datasets import MAX_UPLOAD, parse_dataset
 from backend.app.services.errors import Problem
 from backend.app.services.exporter import export_checkpoint
@@ -125,6 +127,23 @@ def test_structured_gemini_and_actual_stats(model, dataset, monkeypatch):
     assert fallback["source"] == "local" and fallback["warning"]
 
 
+def test_transient_checkpoint_releases_download_files(checkpoint, tmp_path, monkeypatch):
+    real_load = model_service._load_model
+
+    def load_from_transient_cache(model_id, cache_dir, local_source):
+        copy = cache_dir / "checkpoint"
+        shutil.copytree(checkpoint, copy)
+        return real_load(model_id, cache_dir, copy)
+
+    monkeypatch.setattr(model_service, "TRANSIENT_CACHE", True)
+    monkeypatch.setattr(model_service, "_load_model", load_from_transient_cache)
+    workspace = load_model("fixture/tiny-gpt2", tmp_path)
+    assert not list(tmp_path.iterdir())
+    assert workspace.verified()
+    token = workspace.tokenizer.eos_token_id
+    assert workspace.model(torch.tensor([[token]])).logits.shape[-1] == workspace.base_size
+
+
 def test_selective_training_cancellation_benchmark_and_export(model, dataset, tmp_path):
     add_vocabulary(model, ["Microsegmentation", "Cryptojacking"], "mean")
     start = model.model.get_input_embeddings().weight[model.base_size:].detach().clone()
@@ -152,7 +171,12 @@ def test_selective_training_cancellation_benchmark_and_export(model, dataset, tm
     assert isinstance(model.tokenizer.special_tokens_map_extended["eos_token"], str)
     archive = export_checkpoint(model, benchmark, tmp_path, Job("export"))
     extracted = tmp_path / "loaded"
-    with zipfile.ZipFile(archive) as files:
+    stream, handles = archive.open_zip()
+    with handles:
+        content = b"".join(stream)
+    assert len(content) == archive.bytes
+    with zipfile.ZipFile(io.BytesIO(content)) as files:
+        assert files.testzip() is None
         assert {"model.safetensors", "benchmark.json", "vocabulary-history.json", "README.md"} <= set(files.namelist())
         files.extractall(extracted)
     tokenizer = GPT2TokenizerFast.from_pretrained(extracted)

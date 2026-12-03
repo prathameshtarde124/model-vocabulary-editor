@@ -2,8 +2,10 @@ import copy
 import hashlib
 import json
 import os
+import tempfile
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
+from itertools import chain
 from pathlib import Path
 
 import torch
@@ -17,6 +19,7 @@ DEFAULT_MODEL = "distilbert/distilgpt2"
 MAX_ADDITIONS = 256
 MAX_PARAMS = 180_000_000
 MAX_CACHE_BYTES = int(os.getenv("MVE_MODEL_CACHE_BYTES", str(1024**3)))
+TRANSIENT_CACHE = os.getenv("MVE_TRANSIENT_MODEL_CACHE") == "1"
 
 
 def fingerprint(model, base_size):
@@ -127,6 +130,19 @@ class ModelWorkspace:
 
 
 def load_model(model_id: str, cache_dir: Path, *, local_source: Path | None = None):
+    if not TRANSIENT_CACHE or local_source is not None:
+        return _load_model(model_id, cache_dir, local_source)
+    with tempfile.TemporaryDirectory(prefix="mve-import-", dir=cache_dir) as temporary:
+        workspace = _load_model(model_id, Path(temporary), None)
+        model = workspace.original
+        # Detach file-backed tensor storage before removing the temporary downloads.
+        with torch.no_grad():
+            for tensor in chain(model.parameters(), model.buffers()):
+                tensor.data = tensor.detach().clone()
+        return workspace
+
+
+def _load_model(model_id: str, cache_dir: Path, local_source: Path | None):
     source = str(local_source) if local_source else model_id
     revision = None
     try:

@@ -120,6 +120,12 @@ The account running these commands needs permission to push the image and deploy
 
 The MVP is one shared, ephemeral workspace per process. Use private Cloud Run IAM access for a single developer or trusted demo team. The filesystem consumes instance memory, so keep one active model workload and use the smaller default checkpoint under 4 GiB. Restarts, rollouts, or instance replacement clear working state and can clear the model cache. Download exports before leaving the instance. Use an identity token with the Cloud Run URL to verify `/health` after deploying. Deployment configuration is included.
 
+## Vercel container
+
+Deploy the repository root using Vercel's **Container** preset. Set `PORT=8080`, `MVE_DATA_DIR=/tmp/mve`, `HF_HOME=/tmp/mve/hub`, `MVE_TORCH_THREADS=1`, and `MVE_TRANSIENT_MODEL_CACHE=1` in the deployment environment. The transient setting releases the downloaded files after loading the model into memory, leaving temporary storage for the benchmark and verified checkpoint. The download streams a ZIP from the verified files.
+
+The hosted deployment is a shared demo workspace. Use the bundled demo data on a shared instance. Working state is scoped to the running container and is lost when the instance is recycled. Download the export before leaving the session.
+
 ## Scope and metric interpretation
 
 - MVE supports unquantized GPT-2 checkpoints with tied embeddings, byte-level tokenization, Safetensors, and up to 180 million parameters. Compatible repositories need a matching tokenizer and config. The engine imports public Hub IDs and disables implicit Hub credentials.
