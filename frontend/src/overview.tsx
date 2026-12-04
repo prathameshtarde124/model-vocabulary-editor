@@ -1,12 +1,11 @@
 import {
   Activity, Boxes, ChevronRight, Database, Gauge, Layers3, ListPlus, ScanText, Play, CircleCheck, Download, CodeXml,
 } from 'lucide-react'
+import { LogoGuide } from './components/brand'
 import { Button } from './components/ui/button'
 import { Empty, PageTitle, Panel } from './components/shared'
 import { api, number } from './lib'
 import type { Actions, Page } from './types'
-
-const logo = '/assets/mve-logo.svg'
 
 export function Overview({ workspace, navigate, task, busy }: Actions) {
   const model = workspace?.model
@@ -41,11 +40,7 @@ export function Overview({ workspace, navigate, task, busy }: Actions) {
           <Button variant="secondary" onClick={() => navigate('models')}><Boxes size={16} /> Import model</Button>
         </div>
       </div>
-      <div className="hero-visual" aria-hidden="true">
-        <div className="hero-logo-plate">
-          <img src={logo} alt="" width={768} height={332} fetchPriority="high" />
-        </div>
-      </div>
+      <div className="hero-visual"><LogoGuide navigate={navigate} workspace={workspace} /></div>
     </section>
     <dl className="stat-grid" aria-label="Workspace metrics">
       {stats.map(({ label, icon: Icon, value, detail }) => <div className="stat" key={label}>

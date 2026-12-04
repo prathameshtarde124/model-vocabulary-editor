@@ -120,6 +120,25 @@ The account running these commands needs permission to push the image and deploy
 
 The MVP is one shared, ephemeral workspace per process. Use private Cloud Run IAM access for a single developer or trusted demo team. The filesystem consumes instance memory, so keep one active model workload and use the smaller default checkpoint under 4 GiB. Restarts, rollouts, or instance replacement clear working state and can clear the model cache. Download exports before leaving the instance. Use an identity token with the Cloud Run URL to verify `/health` after deploying. Deployment configuration is included.
 
+## Google sign-in
+
+Open `/login` to sign in with a verified Google account. The email field is an optional account hint for Google. MVE does not store passwords or Google access tokens.
+
+Create a Google OAuth **Web application** in Google Cloud and register the exact callback URI. Use `https://model-vocabulary-editor.vercel.app/api/auth/callback` for the production site or `http://127.0.0.1:8080/api/auth/callback` for local Docker.
+
+Set these server-side environment variables and redeploy.
+
+| Variable | Value |
+| --- | --- |
+| `GOOGLE_CLIENT_ID` | The OAuth web application client ID |
+| `GOOGLE_CLIENT_SECRET` | The OAuth client secret |
+| `MVE_AUTH_SECRET` | A random signing secret of at least 32 characters. Generate one with `openssl rand -hex 32` |
+| `MVE_AUTH_ORIGIN` | The exact app origin, such as `https://model-vocabulary-editor.vercel.app` |
+| `MVE_AUTH_ALLOWED_EMAILS` | Comma-separated Google addresses allowed into the shared workspace |
+| `MVE_REQUIRE_LOGIN` | Set to `1` to block workspace access even if sign-in configuration is incomplete |
+
+Keep the OAuth secret and signing key in server environment settings. The editor is a shared workspace for the allowed accounts. A fresh deployment with no OAuth configuration serves the public demo and labels the sign-in page as unavailable. With valid configuration, Google sign-in is required for the workspace and its APIs.
+
 ## Vercel container
 
 Deploy the repository root using Vercel's **Container** preset. Set `PORT=8080`, `MVE_DATA_DIR=/tmp/mve`, `HF_HOME=/tmp/mve/hub`, `MVE_TORCH_THREADS=1`, and `MVE_TRANSIENT_MODEL_CACHE=1` in the deployment environment. The transient setting releases the downloaded files after loading the model into memory, leaving temporary storage for the benchmark and verified checkpoint. The download streams a ZIP from the verified files.

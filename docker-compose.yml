@@ -7,6 +7,12 @@ services:
       GEMINI_API_KEY: "${GEMINI_API_KEY:-}"
       GEMINI_MODEL: "${GEMINI_MODEL:-gemini-2.5-flash}"
       MVE_TORCH_THREADS: "${MVE_TORCH_THREADS:-2}"
+      GOOGLE_CLIENT_ID: "${GOOGLE_CLIENT_ID:-}"
+      GOOGLE_CLIENT_SECRET: "${GOOGLE_CLIENT_SECRET:-}"
+      MVE_AUTH_SECRET: "${MVE_AUTH_SECRET:-}"
+      MVE_AUTH_ORIGIN: "${MVE_AUTH_ORIGIN:-http://127.0.0.1:8080}"
+      MVE_AUTH_ALLOWED_EMAILS: "${MVE_AUTH_ALLOWED_EMAILS:-}"
+      MVE_REQUIRE_LOGIN: "${MVE_REQUIRE_LOGIN:-0}"
     volumes:
       - mve-data:/data
 volumes:

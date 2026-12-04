@@ -3,11 +3,12 @@ from contextlib import asynccontextmanager
 from pathlib import Path
 
 import torch
-from fastapi import FastAPI, HTTPException, Request
+from fastapi import Depends, FastAPI, HTTPException, Request
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from starlette.datastructures import Headers
 
+from .api.auth import GoogleAuth
 from .api.routes import Workspace, build_router
 from .services.datasets import MAX_UPLOAD
 from .services.errors import Problem
@@ -57,7 +58,9 @@ def create_app(data_dir=None, static_dir=None):
     application = FastAPI(title="Model Vocabulary Editor", version="0.1.0", lifespan=lifespan)
     application.state.workspace = state
     application.add_middleware(RequestSizeLimit)
-    application.include_router(build_router(state))
+    auth = GoogleAuth()
+    application.include_router(auth.router())
+    application.include_router(build_router(state), dependencies=[Depends(auth.require_user)])
 
     @application.exception_handler(Problem)
     async def problem_handler(_request: Request, error: Problem):
@@ -71,6 +74,7 @@ def create_app(data_dir=None, static_dir=None):
     if (web / "assets").is_dir():
         application.mount("/assets", StaticFiles(directory=web / "assets"), name="assets")
 
+    @application.get("/login", include_in_schema=False)
     @application.get("/", include_in_schema=False)
     def index():
         if not (web / "index.html").is_file():

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import {
-  Boxes, CircleCheck, Database, FileText, Layers3, ListPlus, Plus, ScanText, Sparkles, Upload, X,
+  Boxes, CircleCheck, Cpu, Database, FileText, Layers3, ListPlus, Plus, ScanText, Sparkles, Upload, X,
 } from 'lucide-react'
 import { Button } from './components/ui/button'
 import { Input } from './components/ui/input'
@@ -12,9 +12,25 @@ export function ModelPage({ workspace, busy, task, navigate }: Actions) {
   const model = workspace?.model
   const defaultId = workspace?.settings.default_model || 'distilbert/distilgpt2'
   const [id, setId] = useState(model?.id ?? defaultId)
+  const presets = [
+    { id: defaultId, label: 'DistilGPT2', icon: Boxes, detail: 'Pretrained model for the complete vocabulary and training demo.' },
+    { id: 'hf-internal-testing/tiny-random-gpt2', label: 'Tiny GPT-2', icon: Cpu, detail: 'Small, random-weight checkpoint for testing imports and tokenization.' },
+  ]
 
   return <>
     <PageTitle title="Model Explorer" description="Import and validate a GPT-2 compatible Hugging Face checkpoint." />
+    <div className="model-presets" role="group" aria-label="Model choices">
+      {presets.map(({ id: preset, label, icon: Icon, detail }) => <button
+        className={cn('model-preset', id === preset && 'model-preset-selected')}
+        key={preset} type="button" aria-pressed={id === preset} disabled={busy}
+        onClick={() => setId(preset)}
+      >
+        <span className="model-preset-icon"><Icon size={20} /></span>
+        <strong>{label}</strong>
+        <span className="mono">{preset}</span>
+        <span className="muted">{detail}</span>
+      </button>)}
+    </div>
     <Panel title="Import from Hugging Face" description="The engine caches downloaded Safetensors and preserves the base model.">
       <form className="panel-body form-row" onSubmit={(event) => {
         event.preventDefault()

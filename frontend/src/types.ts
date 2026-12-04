@@ -81,3 +81,9 @@ export type Actions = {
   useGemini: boolean;
   setGemini: (enabled: boolean) => void;
 }
+
+export type AuthStatus = {
+  configured: boolean
+  required: boolean
+  user: { sub: string; email: string; name: string } | null
+}
