@@ -7,8 +7,8 @@ import { Empty, Field, PageTitle, Panel, isActive } from './components/shared'
 import { api, bytes, number } from './lib'
 import type { Actions, Embedding, Metrics } from './types'
 
-const chartAxis = { fill: '#929ab1', fontSize: 12 }
-const tooltipStyle = { background: '#171a29', border: '1px solid #30354b', borderRadius: '8px', color: '#eef0ff' }
+const chartAxis = { fill: 'var(--subtle)', fontSize: 12 }
+const tooltipStyle = { background: 'var(--well)', border: '1px solid var(--line)', borderRadius: '8px', color: 'var(--text)' }
 
 export function WeightsPage({ workspace, busy, task, navigate }: Actions) {
   const model = workspace?.model
@@ -60,11 +60,11 @@ export function WeightsPage({ workspace, busy, task, navigate }: Actions) {
           </dl>
           <div className="chart" aria-label="Embedding coordinate values">
             <ResponsiveContainer width="100%" height="100%" minWidth={0}><LineChart data={chart} margin={{ left: 0, right: 20, top: 8 }}>
-              <CartesianGrid stroke="#26293a" vertical={false} />
-              <XAxis dataKey="index" tick={chartAxis} minTickGap={40} stroke="#35384d" />
-              <YAxis tick={chartAxis} stroke="#35384d" width={52} />
+              <CartesianGrid stroke="var(--faint-line)" vertical={false} />
+              <XAxis dataKey="index" tick={chartAxis} minTickGap={40} stroke="var(--line)" />
+              <YAxis tick={chartAxis} stroke="var(--line)" width={52} />
               <Tooltip contentStyle={tooltipStyle} labelFormatter={(value) => `Coordinate ${value}`} />
-              <Line type="linear" dataKey="value" dot={false} stroke="#a391ff" strokeWidth={1.5} isAnimationActive={false} />
+              <Line type="linear" dataKey="value" dot={false} stroke="var(--accent)" strokeWidth={1.5} isAnimationActive={false} />
             </LineChart></ResponsiveContainer>
           </div>
         </div>
@@ -131,11 +131,11 @@ export function TrainingPage({ workspace, navigate, busy, task }: Actions) {
         </dl>
         <div className="chart" aria-label="Training loss by step">
           <ResponsiveContainer width="100%" height="100%" minWidth={0}><LineChart data={loss.map((value, index) => ({ step: index + 1, loss: value }))} margin={{ left: 0, right: 20, top: 8 }}>
-            <CartesianGrid stroke="#26293a" vertical={false} />
-            <XAxis dataKey="step" tick={chartAxis} stroke="#35384d" allowDecimals={false} />
-            <YAxis tick={chartAxis} stroke="#35384d" domain={['auto', 'auto']} width={52} />
+            <CartesianGrid stroke="var(--faint-line)" vertical={false} />
+            <XAxis dataKey="step" tick={chartAxis} stroke="var(--line)" allowDecimals={false} />
+            <YAxis tick={chartAxis} stroke="var(--line)" domain={['auto', 'auto']} width={52} />
             <Tooltip contentStyle={tooltipStyle} labelFormatter={(value) => `Step ${value}`} />
-            <Line dataKey="loss" type="linear" stroke="#a391ff" strokeWidth={2} dot={loss.length < 32} isAnimationActive={false} />
+            <Line dataKey="loss" type="linear" stroke="var(--accent)" strokeWidth={2} dot={loss.length < 32} isAnimationActive={false} />
           </LineChart></ResponsiveContainer>
         </div>
         {report && <Button variant="secondary" onClick={() => navigate('benchmark')}>Open Benchmark Lab</Button>}
@@ -178,10 +178,10 @@ export function BenchmarkPage({ workspace, busy, task, navigate }: Actions) {
             <div className="chart chart-short" aria-label="Original and modified token consumption">
               <ResponsiveContainer width="100%" height="100%" minWidth={0}>
                 <BarChart data={[{ name: 'Held-out text', Original: benchmark.original.tokens, Modified: benchmark.modified.tokens }]} margin={{ top: 12, right: 12, left: 0 }}>
-                  <CartesianGrid stroke="#26293a" vertical={false} /><XAxis dataKey="name" tick={chartAxis} stroke="#35384d" />
-                  <YAxis tick={chartAxis} stroke="#35384d" width={48} /><Tooltip contentStyle={tooltipStyle} cursor={false} />
-                  <Bar dataKey="Original" fill="#626d96" radius={[4, 4, 0, 0]} maxBarSize={66} isAnimationActive={false} />
-                  <Bar dataKey="Modified" fill="#9d85ff" radius={[4, 4, 0, 0]} maxBarSize={66} isAnimationActive={false} />
+                  <CartesianGrid stroke="var(--faint-line)" vertical={false} /><XAxis dataKey="name" tick={chartAxis} stroke="var(--line)" />
+                  <YAxis tick={chartAxis} stroke="var(--line)" width={48} /><Tooltip contentStyle={tooltipStyle} cursor={false} />
+                  <Bar dataKey="Original" fill="var(--chart-original)" radius={[4, 4, 0, 0]} maxBarSize={66} isAnimationActive={false} />
+                  <Bar dataKey="Modified" fill="var(--accent)" radius={[4, 4, 0, 0]} maxBarSize={66} isAnimationActive={false} />
                 </BarChart>
               </ResponsiveContainer>
             </div>

@@ -6,6 +6,8 @@ import { Empty, PageTitle, Panel } from './components/shared'
 import { api, number } from './lib'
 import type { Actions, Page } from './types'
 
+const consoleArtwork = new URL('./assets/tokenizer-console.webp', import.meta.url).href
+
 export function Overview({ workspace, navigate, task, busy }: Actions) {
   const model = workspace?.model
   const bench = workspace?.benchmark
@@ -31,7 +33,6 @@ export function Overview({ workspace, navigate, task, busy }: Actions) {
     <PageTitle title="Overview" description="Your workspace for tokenizer and embedding engineering." />
     <section className="hero">
       <div className="hero-content">
-        <div className="hero-label"><Layers3 size={15} /> Model Vocabulary Editor</div>
         <h2>Engineer your model’s <em>vocabulary.</em></h2>
         <p>Don't just fine-tune your AI model. Engineer its vocabulary.</p>
         <div className="hero-actions">
@@ -39,26 +40,16 @@ export function Overview({ workspace, navigate, task, busy }: Actions) {
           <Button variant="secondary" onClick={() => navigate('models')}><Boxes size={16} /> Import model</Button>
         </div>
       </div>
-      <div className="hero-visual" aria-hidden="true">
-        <div className="visual-grid" />
-        <div className="visual-orbit orbit-outer" /><div className="visual-orbit orbit-inner" />
-        <div className="visual-card visual-weights">
-          <div className="visual-card-label"><Activity size={13} /> EMBEDDINGS</div>
-          <div className="visual-barcode">{Array.from({ length: 29 }, (_, index) =>
-            <i key={index} style={{ height: `${12 + [9, 21, 3, 15, 26, 10, 18, 5][(index * 7) % 8]}px`, opacity: [0.4, 0.8, 0.26, 0.65, 1][index % 5] }} />
-          )}</div>
-        </div>
-        <div className="visual-card visual-tokens">
-          <div className="visual-card-label"><ScanText size={13} /> TOKENIZATION</div>
-          <div className="visual-chips"><span>micro</span><span>seg</span><span>mentation</span></div>
-        </div>
-        <span className="visual-spark spark-one" /><span className="visual-spark spark-two" /><span className="visual-spark spark-three" />
+      <div className="hero-visual">
+        <img src={consoleArtwork} alt="" width={1200} height={800} fetchPriority="high" />
       </div>
+      <div className="hero-fasteners" aria-hidden="true"><i /><i /><i /><i /></div>
     </section>
     <div className="stat-grid" aria-label="Workspace metrics">
       {stats.map(({ label, icon: Icon, value, detail }) => <article className="stat" key={label}>
         <div className="stat-label"><Icon size={17} />{label}</div>
-        <strong>{value}</strong><small>{detail}</small>
+        <div className="stat-display"><strong>{value}</strong></div>
+        <small>{detail}</small>
       </article>)}
     </div>
     <div className="overview-columns">

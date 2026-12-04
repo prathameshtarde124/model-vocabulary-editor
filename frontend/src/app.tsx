@@ -1,7 +1,7 @@
 import { lazy, Suspense, useCallback, useEffect, useState } from 'react'
 import {
   Activity, Boxes, ChevronRight, CodeXml, Database, Download, Gauge, House,
-  Layers3, ListPlus, Menu, ScanText, Settings2, X,
+  ListPlus, Menu, ScanText, Settings2, X,
 } from 'lucide-react'
 import { api, cn } from './lib'
 import type { Actions, Job, Page, Workspace } from './types'
@@ -9,6 +9,8 @@ import { Button } from './components/ui/button'
 import { InlineError, isActive, JobStatus } from './components/shared'
 import { Overview } from './overview'
 import { DatasetPage, ModelPage, TokenizerPage, VocabularyPage } from './workbench'
+
+const brandMark = new URL('./assets/mve-mark.png', import.meta.url).href
 
 const sections = [
   { label: 'Workspace', links: [
@@ -146,9 +148,9 @@ export function App() {
 
   return <div className="app-shell">
     {menuOpen && <button className="scrim" aria-label="Close navigation" onClick={() => setMenuOpen(false)} />}
-    <aside className={cn('sidebar', menuOpen && 'sidebar-open')}>
+    <aside id="workspace-sidebar" className={cn('sidebar', menuOpen && 'sidebar-open')}>
       <a className="brand" href="#" aria-label="Model Vocabulary Editor overview">
-        <span className="brand-icon"><Layers3 size={23} strokeWidth={1.8} /></span>
+        <img className="brand-icon" src={brandMark} width={48} height={48} alt="" />
         <span><strong>MVE</strong><small>Model Vocabulary Editor</small></span>
       </a>
       <nav aria-label="Workspace navigation">
@@ -156,7 +158,7 @@ export function App() {
           <p>{section.label}</p>
           {section.links.map(({ id, label, icon: Icon }) => <a key={id} href={id === 'overview' ? '#' : `#${id}`} aria-current={page === id ? 'page' : undefined}
             className={cn('nav-link', page === id && 'nav-selected')} onClick={() => setMenuOpen(false)}>
-            <Icon size={17} strokeWidth={1.7} /><span>{label}</span>{id === 'vocabulary' && staged.length > 0 && <small>{staged.length}</small>}
+            <span className="nav-icon"><Icon size={16} strokeWidth={1.75} /></span><span>{label}</span>{id === 'vocabulary' && staged.length > 0 && <small>{staged.length}</small>}
           </a>)}
         </div>)}
       </nav>
@@ -165,10 +167,12 @@ export function App() {
     <div className="app-content">
       <div className="topbar">
         <div className="breadcrumbs">
-          <Button variant="ghost" className="mobile-menu" aria-label="Open navigation" onClick={() => setMenuOpen(true)}><Menu size={20} /></Button>
+          <Button variant="ghost" className="mobile-menu" aria-label="Open navigation" aria-expanded={menuOpen}
+            aria-controls="workspace-sidebar" onClick={() => setMenuOpen(true)}><Menu size={20} /></Button>
+          <img className="mobile-brand" src={brandMark} width={28} height={28} alt="" />
           <span>Workspace</span><ChevronRight size={14} /><strong>{title}</strong>
         </div>
-        <span className="runtime"><span className="runtime-icon" /><span>{workspace?.model?.id.split('/').pop() ?? 'No model loaded'}</span></span>
+        <span className={cn('runtime', workspace?.model && 'runtime-active')}><span className="runtime-icon" /><span>{workspace?.model?.id.split('/').pop() ?? 'No model loaded'}</span></span>
       </div>
       <main className="content">
         {problem && <div className="global-error"><InlineError>{problem}</InlineError><Button variant="ghost" aria-label="Dismiss error" onClick={() => setProblem('')}><X size={16} /></Button></div>}

@@ -123,7 +123,7 @@ export function DatasetPage({ workspace, busy, task, stage, unstage, staged, use
 function TokenStrip({ group, id }: { group: TokenGroup; id: string }) {
   return <div className="token-strip" aria-label={id}>
     {group.tokens.map((token, index) =>
-      <span key={index} className={cn('token-box', `token-color-${index % 5}`, token.added && 'token-added')}
+      <span key={index} className={cn('token-box', token.added && 'token-added')}
         title={`Token ${token.id}, characters ${token.start}–${token.end}`}>
         <code>{token.piece.replaceAll('Ġ', '␠').replaceAll('Ċ', '↵')}</code><small>{token.id}</small>
       </span>
