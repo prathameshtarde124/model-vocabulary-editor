@@ -6,7 +6,7 @@ import { Empty, PageTitle, Panel } from './components/shared'
 import { api, number } from './lib'
 import type { Actions, Page } from './types'
 
-const consoleArtwork = new URL('./assets/tokenizer-console.webp', import.meta.url).href
+const logo = '/assets/mve-logo.svg'
 
 export function Overview({ workspace, navigate, task, busy }: Actions) {
   const model = workspace?.model
@@ -24,13 +24,14 @@ export function Overview({ workspace, navigate, task, busy }: Actions) {
   const workflow = [
     { id: 'models', label: 'Import a model', detail: 'Load a GPT-2 checkpoint from Hugging Face', icon: Boxes, done: Boolean(model) },
     { id: 'dataset', label: 'Analyze a dataset', detail: 'Find domain terms with Gemini and tokenizer statistics', icon: Database, done: Boolean(workspace?.analysis || model?.added.length) },
-    { id: 'tokenizer', label: 'Inspect tokenization', detail: 'Compare fragmentation and preview additions', icon: ScanText, done: Boolean(model?.added.length) },
+    { id: 'tokenizer', label: 'Inspect tokenization', detail: 'Compare fragmentation and preview additions', icon: ScanText, done: false },
+    { id: 'vocabulary', label: 'Extend the vocabulary', detail: 'Commit selected terms as new embedding rows', icon: ListPlus, done: Boolean(model?.added.length) },
     { id: 'training', label: 'Train added embeddings', detail: 'Update new rows and verify pretrained weights', icon: CodeXml, done: Boolean(model?.training) },
     { id: 'benchmark', label: 'Benchmark the model', detail: 'Measure token use, quality, and generation', icon: Gauge, done: Boolean(bench) },
     { id: 'export', label: 'Export the checkpoint', detail: 'Download a verified Hugging Face archive', icon: Download, done: Boolean(workspace?.export) },
   ] as const
   return <>
-    <PageTitle title="Overview" description="Your workspace for tokenizer and embedding engineering." />
+    <PageTitle title="Overview" description="Edit tokenizers, vocabulary, and embeddings." />
     <section className="hero">
       <div className="hero-content">
         <h2>Engineer your model’s <em>vocabulary.</em></h2>
@@ -40,26 +41,28 @@ export function Overview({ workspace, navigate, task, busy }: Actions) {
           <Button variant="secondary" onClick={() => navigate('models')}><Boxes size={16} /> Import model</Button>
         </div>
       </div>
-      <div className="hero-visual">
-        <img src={consoleArtwork} alt="" width={1200} height={800} fetchPriority="high" />
-      </div>
-      <div className="hero-fasteners" aria-hidden="true"><i /><i /><i /><i /></div>
-    </section>
-    <div className="stat-grid" aria-label="Workspace metrics">
-      {stats.map(({ label, icon: Icon, value, detail }) => <article className="stat" key={label}>
-        <div className="stat-label"><Icon size={17} />{label}</div>
-        <div className="stat-display"><strong>{value}</strong></div>
-        <small>{detail}</small>
-      </article>)}
-    </div>
-    <div className="overview-columns">
-      <Panel title="Experiment workflow" description="From a base checkpoint to a verified export.">
-        <div className="workflow">
-          {workflow.map(({ label, detail, id, icon: Icon, done }) => <button key={id} type="button" onClick={() => navigate(id as Page)}>
-            <span className={`workflow-icon ${done ? 'is-done' : ''}`}>{done ? <CircleCheck size={16} /> : <Icon size={16} />}</span>
-            <span><strong>{label}</strong><small>{detail}</small></span><ChevronRight className="workflow-next" size={15} />
-          </button>)}
+      <div className="hero-visual" aria-hidden="true">
+        <div className="hero-logo-plate">
+          <img src={logo} alt="" width={768} height={332} fetchPriority="high" />
         </div>
+      </div>
+    </section>
+    <dl className="stat-grid" aria-label="Workspace metrics">
+      {stats.map(({ label, icon: Icon, value, detail }) => <div className="stat" key={label}>
+        <dt className="stat-label"><Icon size={16} />{label}</dt>
+        <dd className="stat-display"><strong>{value}</strong><small>{detail}</small></dd>
+      </div>)}
+    </dl>
+    <div className="overview-columns">
+      <Panel title="Editing workflow">
+        <ol className="workflow">
+          {workflow.map(({ label, detail, id, icon: Icon, done }) => <li key={id}>
+            <button type="button" onClick={() => navigate(id as Page)}>
+              <span className={`workflow-icon ${done ? 'is-done' : ''}`}>{done ? <CircleCheck size={16} aria-label="Completed" /> : <Icon size={16} />}</span>
+              <span><strong>{label}</strong><small>{detail}</small></span><ChevronRight className="workflow-next" size={15} />
+            </button>
+          </li>)}
+        </ol>
       </Panel>
       <div className="stack">
         <Panel title="Training status" action={<Activity size={17} className="panel-icon" />}>

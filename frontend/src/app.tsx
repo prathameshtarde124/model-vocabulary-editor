@@ -10,7 +10,7 @@ import { InlineError, isActive, JobStatus } from './components/shared'
 import { Overview } from './overview'
 import { DatasetPage, ModelPage, TokenizerPage, VocabularyPage } from './workbench'
 
-const brandMark = new URL('./assets/mve-mark.png', import.meta.url).href
+const brandMark = '/assets/mve-icon.svg'
 
 const sections = [
   { label: 'Workspace', links: [
@@ -151,7 +151,7 @@ export function App() {
     <aside id="workspace-sidebar" className={cn('sidebar', menuOpen && 'sidebar-open')}>
       <a className="brand" href="#" aria-label="Model Vocabulary Editor overview">
         <img className="brand-icon" src={brandMark} width={48} height={48} alt="" />
-        <span><strong>MVE</strong><small>Model Vocabulary Editor</small></span>
+        <strong>Model Vocabulary<br />Editor</strong>
       </a>
       <nav aria-label="Workspace navigation">
         {sections.map((section) => <div className="nav-group" key={section.label}>
