@@ -3,7 +3,7 @@ import {
   Activity, ArrowDown, ArrowRight, Boxes, ChevronRight, Database, Gauge, Layers3, ListPlus, ScanText,
   Play, CircleCheck, Download, CodeXml,
 } from 'lucide-react'
-import { LogoGuide } from './components/brand'
+import { AssemblyLogo, LogoGuide } from './components/brand'
 import { Button } from './components/ui/button'
 import { Empty, Panel } from './components/shared'
 import { api, number } from './lib'
@@ -72,6 +72,7 @@ export function Overview({ workspace, navigate, task, busy }: Actions) {
   ] as const
   return <>
     <section className="hero" aria-labelledby="hero-title">
+      <div className="hero-mark"><AssemblyLogo /></div>
       <div className="hero-content">
         <span className="hero-label">GPT-2 vocabulary workbench</span>
         <h1 id="hero-title">Teach your model <em>your words.</em></h1>

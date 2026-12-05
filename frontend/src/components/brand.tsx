@@ -13,7 +13,7 @@ const rightPath = 'M524 0h144c55 0 100 45 100 100v132c0 56-45 100-100 100H518c-4
 export function BrandLink({ href = "/" }: { href?: string }) {
   return <a className="brand" href={href} aria-label={`${productName} overview`}>
     <svg className="brand-icon" width="40" height="40" viewBox="0 0 80 80" aria-hidden="true">
-      <rect width="80" height="80" rx="18" fill="#25211d" />
+      <rect width="80" height="80" rx="18" fill="#23303b" />
       <g transform="translate(10 27) scale(.078125)">
         <path d={bridgePath} fill="#f89942" />
         <path d={leftPath} fill="#faf7f0" />
@@ -29,10 +29,11 @@ export function AssemblyLogo() {
 
   return <svg className="assembly-logo" viewBox="-82 -30 932 392" aria-hidden="true">
     <defs>
-      <linearGradient id={gradient} x1="0" x2="1">
-        <stop offset="0" stopColor="#b94406" />
-        <stop offset=".42" stopColor="#ff7518" />
-        <stop offset="1" stopColor="#ffad4b" />
+      <linearGradient id={gradient} x1="0%" y1="88%" x2="100%" y2="12%">
+        <stop offset="0" stopColor="#bb470d" />
+        <stop offset=".48" stopColor="#f77826" />
+        <stop offset=".8" stopColor="#ffa354" />
+        <stop offset="1" stopColor="#ffbd7a" />
       </linearGradient>
     </defs>
     <path className="assembly-bridge" fill={`url(#${gradient})`} d={bridgePath} />
