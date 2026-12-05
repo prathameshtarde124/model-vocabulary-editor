@@ -4,10 +4,12 @@ import { number } from '../lib'
 import type { Page, Workspace } from '../types'
 import { Button } from './ui/button'
 
+export const productName = 'In Other Words'
+
 export function BrandLink({ href = "/" }: { href?: string }) {
-  return <a className="brand" href={href} aria-label="Model Vocabulary Editor overview">
+  return <a className="brand" href={href} aria-label={`${productName} overview`}>
     <img className="brand-icon" src="/assets/mve-icon.svg" width={42} height={42} alt="" />
-    <strong>Model Vocabulary Editor</strong>
+    <strong>{productName}</strong>
   </a>
 }
 

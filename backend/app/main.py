@@ -55,7 +55,7 @@ def create_app(data_dir=None, static_dir=None):
         state.jobs.executor.shutdown(wait=True, cancel_futures=True)
         state.clear_export()
 
-    application = FastAPI(title="Model Vocabulary Editor", version="0.1.0", lifespan=lifespan)
+    application = FastAPI(title="In Other Words", version="0.1.0", lifespan=lifespan)
     application.state.workspace = state
     application.add_middleware(RequestSizeLimit)
     auth = GoogleAuth()

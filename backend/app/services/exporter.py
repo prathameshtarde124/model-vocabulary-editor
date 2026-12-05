@@ -59,7 +59,7 @@ def export_checkpoint(workspace, benchmark, directory, job):
             f"# Vocabulary adaptation of {workspace.model_id}\n\n"
             f"Base revision: `{workspace.revision or 'local'}`\n\n"
             f"Vocabulary grew from {workspace.base_size:,} to {len(workspace.tokenizer):,} tokens. "
-            "MVE preserves the pretrained parameters and ties input and output embeddings. "
+            "In Other Words preserves the pretrained parameters and ties input and output embeddings. "
             "See the included benchmark and change history for this checkpoint. "
             "Review the base model license before redistribution.\n",
             encoding="utf-8",

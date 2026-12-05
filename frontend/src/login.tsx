@@ -1,4 +1,4 @@
-import { BrandLink, LogoGuide } from './components/brand'
+import { BrandLink, LogoGuide, productName } from './components/brand'
 import { Button } from './components/ui/button'
 import { Input } from './components/ui/input'
 import { Field, InlineError } from './components/shared'
@@ -34,8 +34,8 @@ export function LoginPage({ auth, error, retry }: {
     <div className="login-layout">
       <div className="login-preview"><LogoGuide /></div>
       <section className="login-panel" aria-labelledby="login-title">
-        <h1 id="login-title">Sign in to MVE</h1>
-        <p>Open the vocabulary workspace with your Google account.</p>
+        <h1 id="login-title">Sign in</h1>
+        <p>Open {productName} with your Google account.</p>
         {message && <InlineError>{message}</InlineError>}
         {auth?.user ? <div className="login-actions">
           <span className="muted">Signed in as {auth.user.email}</span>

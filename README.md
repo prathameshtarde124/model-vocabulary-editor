@@ -1,8 +1,8 @@
-# Model Vocabulary Editor
+# In Other Words
 
 **Don't just fine-tune your AI model. Engineer its vocabulary.**
 
-Model Vocabulary Editor (MVE) is a developer workspace for extending a Hugging Face GPT-2 checkpoint with domain vocabulary. Inspect the original tokenizer, add exact terms, initialize and edit their tied embedding rows, train only those rows, and export a reload-verified model. Built for Gemini Metro Hackathon, Track 03 — Developer Tools.
+In Other Words is a developer workspace for extending a Hugging Face GPT-2 checkpoint with domain vocabulary. Inspect the original tokenizer, add exact terms, initialize and edit their tied embedding rows, train only those rows, and export a reload-verified model. Built for Gemini Metro Hackathon, Track 03 — Developer Tools.
 
 ## Implementation status
 
@@ -122,7 +122,7 @@ The MVP is one shared, ephemeral workspace per process. Use private Cloud Run IA
 
 ## Google sign-in
 
-Open `/login` to sign in with a verified Google account. The email field is an optional account hint for Google. MVE does not store passwords or Google access tokens.
+Open `/login` to sign in with a verified Google account. The email field is an optional account hint for Google. In Other Words does not store passwords or Google access tokens.
 
 Create a Google OAuth **Web application** in Google Cloud and register the exact callback URI. Use `https://model-vocabulary-editor.vercel.app/api/auth/callback` for the production site or `http://127.0.0.1:8080/api/auth/callback` for local Docker.
 
@@ -147,9 +147,9 @@ The hosted deployment is a shared demo workspace. Use the bundled demo data on a
 
 ## Scope and metric interpretation
 
-- MVE supports unquantized GPT-2 checkpoints with tied embeddings, byte-level tokenization, Safetensors, and up to 180 million parameters. Compatible repositories need a matching tokenizer and config. The engine imports public Hub IDs and disables implicit Hub credentials.
-- Tokens preserve original IDs and special-token settings. MVE adds single-word or phrase matches with exact spelling and whitespace. In some contexts a separate whitespace token offsets the savings. Candidate savings are measured one term at a time and can overlap.
+- In Other Words supports unquantized GPT-2 checkpoints with tied embeddings, byte-level tokenization, Safetensors, and up to 180 million parameters. Compatible repositories need a matching tokenizer and config. The engine imports public Hub IDs and disables implicit Hub credentials.
+- Tokens preserve original IDs and special-token settings. The editor adds single-word or phrase matches with exact spelling and whitespace. In some contexts a separate whitespace token offsets the savings. Candidate savings are measured one term at a time and can overlap.
 - Benchmark selection caps evaluation at 200 held-out sentences. Quality uses teacher-forced negative log-likelihood per UTF-8 byte for each tokenizer’s assigned sequence. Token-level perplexity would use different denominators. CPU timings use the same prompt and generation settings, and depend on host load. Checkpoint sizes describe the downloaded base and the generated export. Older source checkpoints can include cached attention buffers that modern serialization omits. Short generations and this small corpus provide an experiment, with quality varying by corpus and model.
-- MVE’s source and demo corpus use the MIT license. Exported checkpoint distribution also depends on the underlying model’s license.
+- The source and demo corpus use the MIT license. Exported checkpoint distribution also depends on the underlying model’s license.
 
 See [ARCHITECTURE.md](ARCHITECTURE.md) for the engine, API, data boundaries, and measurement procedure.

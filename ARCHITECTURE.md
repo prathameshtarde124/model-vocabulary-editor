@@ -1,6 +1,6 @@
 # Architecture
 
-MVE runs one FastAPI process alongside a Vite-built React application. The UI uses TypeScript, Tailwind CSS, shadcn-style Radix components, and Recharts. FastAPI serves the SPA and REST API on the same origin. A single background worker serializes import, analysis, training, benchmarks, and export. The UI polls job status and can request cooperative cancellation.
+In Other Words runs one FastAPI process alongside a Vite-built React application. The UI uses TypeScript, Tailwind CSS, shadcn-style Radix components, and Recharts. FastAPI serves the SPA and REST API on the same origin. A single background worker serializes import, analysis, training, benchmarks, and export. The UI polls job status and can request cooperative cancellation.
 
 ```mermaid
 flowchart LR

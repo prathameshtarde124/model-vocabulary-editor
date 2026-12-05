@@ -225,7 +225,7 @@ export function BenchmarkPage({ workspace, busy, task, navigate }: Actions) {
 export function ExportPage({ workspace, busy, task }: Actions) {
   return <>
     <PageTitle title="Export Model" description="Build a verified, Hugging Face-compatible checkpoint archive." />
-    <Panel title="Checkpoint archive" description="MVE reloads the files and checks an inference pass before enabling download.">
+    <Panel title="Checkpoint archive" description="Before download, the workspace reloads the checkpoint and verifies that it can run inference.">
       <div className="panel-body">
         <ul className="file-list">{[
           ['Safetensors weights', 'model.safetensors'],
