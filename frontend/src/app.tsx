@@ -189,6 +189,16 @@ export function App() {
     <header className="workspace-header">
       <div className="header-main">
         <BrandLink href="#" />
+        <nav className="primary-nav" aria-label="Workspace navigation">
+          {navigation.map((section) => {
+            const Icon = section.icon
+            return <a key={section.label} href={pageHref(section.links[0].id)}
+              className={cn('nav-tab', group === section && 'nav-tab-active')}
+              aria-current={group === section ? section.links.length === 1 ? 'page' : 'true' : undefined}>
+              <Icon size={15} strokeWidth={1.8} /><span>{section.label}</span>
+            </a>
+          })}
+        </nav>
         <div className="header-actions">
           <span className={cn('runtime', workspace?.model && 'runtime-active')}>
             <span className="runtime-icon" /><span>{workspace?.model?.id.split('/').pop() ?? 'No model loaded'}</span>
@@ -199,16 +209,6 @@ export function App() {
           </> : <Button asChild variant="secondary"><a href="/login"><LogIn size={15} /> Sign in</a></Button>}
         </div>
       </div>
-      <nav className="primary-nav" aria-label="Workspace navigation">
-        {navigation.map((section) => {
-          const Icon = section.icon
-          return <a key={section.label} href={pageHref(section.links[0].id)}
-            className={cn('nav-tab', group === section && 'nav-tab-active')}
-            aria-current={group === section ? section.links.length === 1 ? 'page' : 'true' : undefined}>
-            <Icon size={16} strokeWidth={1.8} /><span>{section.label}</span>
-          </a>
-        })}
-      </nav>
       {group && group.links.length > 1 && <nav className="secondary-nav" aria-label={`${group.label} pages`}>
         {group.links.map(({ id, label }) => <a key={id} href={pageHref(id)}
           aria-current={page === id ? 'page' : undefined}>

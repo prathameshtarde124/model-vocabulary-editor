@@ -1,3 +1,4 @@
+import { ArrowUpRight } from 'lucide-react'
 import { BrandLink, LogoGuide, productName } from './components/brand'
 import { Button } from './components/ui/button'
 import { Input } from './components/ui/input'
@@ -32,7 +33,12 @@ export function LoginPage({ auth, error, retry }: {
   return <main className="login-page">
     <div className="login-header"><BrandLink /></div>
     <div className="login-layout">
-      <div className="login-preview"><LogoGuide /></div>
+      <div className="login-preview">
+        <div className="login-preview-content">
+          <p>A workshop for <em>model vocabulary.</em></p>
+          <LogoGuide />
+        </div>
+      </div>
       <section className="login-panel" aria-labelledby="login-title">
         <h1 id="login-title">Sign in</h1>
         <p>Open {productName} with your Google account.</p>
@@ -49,7 +55,7 @@ export function LoginPage({ auth, error, retry }: {
             <Button variant="secondary" className="google-button" disabled={!auth.configured}><GoogleMark /> Continue with Google</Button>
           </form>
           {!auth.configured && <p className="login-note" id="login-availability">Google sign-in is not configured for this deployment.</p>}
-          {!auth.required && <a className="login-back" href="/">Open demo workspace</a>}
+          {!auth.required && <a className="login-back" href="/">Open demo workspace <ArrowUpRight size={15} aria-hidden="true" /></a>}
         </> : <div className="login-actions">
           {error ? <Button variant="secondary" onClick={retry}>Retry connection</Button> : <span role="status" className="muted">Checking sign-in availability…</span>}
         </div>}

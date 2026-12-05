@@ -6,9 +6,20 @@ import { Button } from './ui/button'
 
 export const productName = 'In Other Words'
 
+const bridgePath = 'M309 121c68-4 114-43 162-101l27 89c-32 9-51 29-51 58v45c-61 5-100 41-134 81-12 15-24 25-38 31l-5-111c24 0 39-20 39-45z'
+const leftPath = 'M101 0h139c42 0 70 26 70 64v57H119c-26 0-47 20-47 46s21 46 47 46h151c29 0 50 19 50 44 0 19-11 40-25 54-14 13-33 21-54 21H101C45 332 0 288 0 232V100C0 45 45 0 101 0z'
+const rightPath = 'M524 0h144c55 0 100 45 100 100v132c0 56-45 100-100 100H518c-40 0-71-30-71-68v-51h199c25 0 46-20 46-46s-21-46-46-46H494c-12 0-23 3-30 9-17-6-25-22-25-40 0-23 12-48 31-68 15-15 32-22 54-22z'
+
 export function BrandLink({ href = "/" }: { href?: string }) {
   return <a className="brand" href={href} aria-label={`${productName} overview`}>
-    <img className="brand-icon" src="/assets/mve-icon.svg" width={42} height={42} alt="" />
+    <svg className="brand-icon" width="40" height="40" viewBox="0 0 80 80" aria-hidden="true">
+      <rect width="80" height="80" rx="18" fill="#25211d" />
+      <g transform="translate(10 27) scale(.078125)">
+        <path d={bridgePath} fill="#f89942" />
+        <path d={leftPath} fill="#faf7f0" />
+        <path d={rightPath} fill="#faf7f0" />
+      </g>
+    </svg>
     <strong>{productName}</strong>
   </a>
 }
@@ -24,9 +35,9 @@ export function AssemblyLogo() {
         <stop offset="1" stopColor="#ffad4b" />
       </linearGradient>
     </defs>
-    <path className="assembly-bridge" fill={`url(#${gradient})`} d="M309 121c68-4 114-43 162-101l27 89c-32 9-51 29-51 58v45c-61 5-100 41-134 81-12 15-24 25-38 31l-5-111c24 0 39-20 39-45z" />
-    <path className="assembly-left" fill="#242424" d="M101 0h139c42 0 70 26 70 64v57H119c-26 0-47 20-47 46s21 46 47 46h151c29 0 50 19 50 44 0 19-11 40-25 54-14 13-33 21-54 21H101C45 332 0 288 0 232V100C0 45 45 0 101 0z" />
-    <path className="assembly-right" fill="#242424" d="M524 0h144c55 0 100 45 100 100v132c0 56-45 100-100 100H518c-40 0-71-30-71-68v-51h199c25 0 46-20 46-46s-21-46-46-46H494c-12 0-23 3-30 9-17-6-25-22-25-40 0-23 12-48 31-68 15-15 32-22 54-22z" />
+    <path className="assembly-bridge" fill={`url(#${gradient})`} d={bridgePath} />
+    <path className="assembly-left" fill="#242424" d={leftPath} />
+    <path className="assembly-right" fill="#242424" d={rightPath} />
   </svg>
 }
 
